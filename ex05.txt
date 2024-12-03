@@ -1,0 +1,10 @@
+# Linux command line
+
+ls -l; df -h
+lsblk; pvs
+sudo -i
+cat /etc/security/limits.conf | grep -e -v "^$" -v "^#"
+cat /etc/ssl/certs/ca-bundle.trust.crt
+echo 1 > /sys/class/block/sdb/device/rescan
+systemctl list-unit-files | grep nginx
+cat /etc/redhat-release

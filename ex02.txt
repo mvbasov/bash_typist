@@ -1,0 +1,6 @@
+# From bash man pages
+
+If bash is invoked with the name sh, it tries to mimic the startup behavior of
+historical versions of sh as closely as possible, while conforming to the POSIX standard as well.
+When invoked as an interactive shell with the name sh, bash looks for the variable ENV,
+expands its value if it is defined, and uses the expanded value as the name of a file to read and execute.
