@@ -1,8 +1,9 @@
 #!/bin/bash
-script_version="v6.0"
-script_date="2024-12-031T10:46:49"
+script_version="v7.0"
+script_date="2025-06-19T13:48:31"
 script_name="bash_typist"
 error_collection_file="err.txt"
+data_directory="./data"
 default_exercise_file="ex01.txt"
 color_red="\e[31m"
 color_green="\e[32m"
@@ -68,9 +69,14 @@ function one_line {
         finish=true
         break ;;
       $'\x08'|$'\x7f') # Backspace - correct misstype
-        echo -ne "${cursor_left}"; echo -n "${cur_str:$(( c - 1 )):1}"; echo -ne "$cursor_left"
-        c=$(( c - 2 ))
-        count=$(( count - 2  )) # compnsate after itteration increment
+        if [ ${c} -ne 0 ]; then # Ignore BS an start of line
+          echo -ne "${cursor_left}"; echo -n "${cur_str:$(( c - 1 )):1}"; echo -ne "${cursor_left}"
+          c=$(( c - 2 ))
+          count=$(( count - 2 )) # compensate after itteration increment
+        else
+          c=$(( c - 1 ))
+          continue
+        fi
         ;;
       $'\x0a') # CR on right or wrong place
         if [ ${c} -lt ${str_length} ]; then
@@ -88,7 +94,7 @@ function one_line {
           echo -ne "${color_red}${image_space}${color_no}"
         else # wrong character
           echo -ne "${color_red}"; echo -n "${t_chr}"; echo -en "${color_no}"
-          echo -n ${chr} >> ${error_collection_file}
+          echo -n ${chr} >> ${data_directory}/${error_collection_file}
         fi
         (( error_count++ ))
         ;;
@@ -121,9 +127,10 @@ for (( i=0; i<${#lines[@]}; i++ ));do
 done
 
 # Make data directory if not exists or load historical exercise data
-[ ! -d ./data ] && mkdir ./data
-if [ -f "./data/${exercise_file}.speed" ]; then
-  source "./data/${exercise_file}.speed"
+[ ! -d ${data_directory} ] && mkdir ./data
+# Load previous highest speed
+if [ -f "${data_directory}/${exercise_file}.speed" ]; then
+  source "${data_directory}/${exercise_file}.speed"
 fi
 
 echo -en "${clear_screen}${cursor_home}"
@@ -170,14 +177,14 @@ if [ ! "$error_count" == "0" ]; then
   acc_equation="100 -((${error_count} * 100) / ${count})"
   acc=$( echo "${scale}; ${acc_equation}" | bc -l)
   echo "${error_count} errors (accuracy ${acc}%)"
-  echo >>${error_collection_file}
+  echo >> ${data_directory}/${error_collection_file}
 fi
 
 echo -n "${count} symbols typed at "
 time_equation="(${end_time}.${end_time_n} - ${start_time}.${start_time_n}) / 1" #scale operate only for devision
 typing_time=$( echo "${scale}; ${time_equation}" | bc -l )
 printf "%(%Mm %Ss)T" "${typing_time%%.*}"
-echo -n " (${typing_time} seconds), "
+echo " (${typing_time} seconds)"
 
 cps_equation="${count} / ${typing_time}"
 typing_cps=$( echo "${scale}; ${cps_equation}" | bc -l )
@@ -185,13 +192,13 @@ echo -n "CPS: ${typing_cps}, "
 
 wpm_equation="${typing_cps} * 60 / 5"
 typing_wpm=$( echo "${scale}; ${wpm_equation}" | bc -l )
-echo "WPM: ${typing_wpm}"
+echo "WPM: ${typing_wpm} (hi: ${highest_speed})"
 
 if (( $( echo "${acc} > 98.0" | bc -l) && $(echo "${highest_speed} < ${typing_wpm}" | bc -l) )); then
   echo
-  echo "Congrftulations! New highest speed without errors is ${typing_wpm} wpm."
+  echo "Congrftulations! New highest speed is ${typing_wpm} wpm."
   echo "highest_speed=${typing_wpm}">./data/${exercise_file}.speed
-  echo "$(date --iso-8601=seconds) $(basename $exercise_file) new highest speed ${typing_wpm} wpm with accuracy ${acc} %" >>${0}.log
+  echo "$(date --iso-8601=seconds) $(basename $exercise_file) new highest speed ${typing_wpm} wpm with accuracy ${acc} %" >> ${data_directory}/${0}.log
   echo
 fi
 

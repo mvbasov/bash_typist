@@ -6,7 +6,7 @@ charset="${charset}abcdefjhigklmnopqrstuvwxyz"
 charset="${charset}abcdefjhigklmnopqrstuvwxyz"
 #charset="${charset}(),./;'\":-?!"
 charset="${charset}0123456789"
-charset="${charset}$( cat err.txt | tr -d '\r\n' | sed -e 's/\(.\)\1/\1/g' )"
+charset="${charset}$( cat data/err.txt | tr -d '\r\n' | sed -e 's/\(.\)\1/\1/g' )"
 
 function get_random {
   echo $(( 1 +$RANDOM % $1 ))
