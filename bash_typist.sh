@@ -1,6 +1,6 @@
 #!/bin/bash
-script_version="v7.0"
-script_date="2025-06-19T13:48:31"
+script_version="v7.1"
+script_date="2026-05-12T12:16:17"
 script_name="bash_typist"
 error_collection_file="err.txt"
 data_directory="./data"
@@ -87,13 +87,13 @@ function one_line {
         fi
         ;;
       "${chr}") # Correct character
-        echo -ne "${color_green}"; echo -n "${t_chr}"; echo -en "${color_no}"
+        echo -ne "${color_green}"; echo -n "${t_chr}"; echo -ne "${color_no}"
         ;;
       *)
         if [ "$t_chr" == $'\x20' ]; then # wrong placed space
           echo -ne "${color_red}${image_space}${color_no}"
         else # wrong character
-          echo -ne "${color_red}"; echo -n "${t_chr}"; echo -en "${color_no}"
+          echo -ne "${color_red}"; echo -n "${t_chr}"; echo -ne "${color_no}"
           echo -n ${chr} >> ${data_directory}/${error_collection_file}
         fi
         (( error_count++ ))
@@ -127,13 +127,13 @@ for (( i=0; i<${#lines[@]}; i++ ));do
 done
 
 # Make data directory if not exists or load historical exercise data
-[ ! -d ${data_directory} ] && mkdir ./data
+[ ! -d ${data_directory} ] && mkdir ${data_directory} 
 # Load previous highest speed
 if [ -f "${data_directory}/${exercise_file}.speed" ]; then
   source "${data_directory}/${exercise_file}.speed"
 fi
 
-echo -en "${clear_screen}${cursor_home}"
+echo -ne "${clear_screen}${cursor_home}"
 # Print lesson header
 echo
 echo -ne "${color_cyan}"
@@ -144,13 +144,13 @@ echo -ne "${color_no}"
 
 # Print lesson content
 echo
-echo -en "${cursor_save}" # Save cursor position
+echo -ne "${cursor_save}" # Save cursor position
 echo -ne "${color_yellow}"
 for (( i=0; i<${#lesson[@]}; i++ ));do
   echo "${lesson[${i}]}${image_cr}"
 done
 echo -ne "${color_no}"
-echo -en "${cursor_restore}" # Set cursor to start of lesson
+echo -ne "${cursor_restore}" # Set cursor to start of lesson
 
 # Do lesson
 lcnt=${#lesson[@]}
@@ -197,7 +197,7 @@ echo "WPM: ${typing_wpm} (hi: ${highest_speed})"
 if (( $( echo "${acc} > 98.0" | bc -l) && $(echo "${highest_speed} < ${typing_wpm}" | bc -l) )); then
   echo
   echo "Congrftulations! New highest speed is ${typing_wpm} wpm."
-  echo "highest_speed=${typing_wpm}">./data/${exercise_file}.speed
+  echo "highest_speed=${typing_wpm}">${data_directory}/${exercise_file}.speed
   echo "$(date --iso-8601=seconds) $(basename $exercise_file) new highest speed ${typing_wpm} wpm with accuracy ${acc} %" >> ${data_directory}/${0}.log
   echo
 fi
